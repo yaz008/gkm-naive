@@ -1,0 +1,30 @@
+CC := gcc
+CFLAGS := -O3 -std=c17 -Wall -Wextra -Wpedantic -march=native
+LDFLAGS :=
+
+SRC_DIR := src
+BLD_DIR := build
+
+INCLUDES := -I$(SRC_DIR)
+
+SRCS := $(SRC_DIR)/main.c $(SRC_DIR)/gkm/kernel.c $(SRC_DIR)/load/sequence.c
+OBJS := $(patsubst $(SRC_DIR)/%.c,$(BLD_DIR)/%.o,$(SRCS))
+TARGET := $(BLD_DIR)/gkm
+
+.PHONY: all clean dirs
+
+all: dirs $(TARGET)
+
+dirs:
+	@if not exist "$(BLD_DIR)" mkdir "$(BLD_DIR)"
+	@if not exist "$(BLD_DIR)\gkm" mkdir "$(BLD_DIR)\gkm"
+
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) $(OBJS) -o $@ $(LDFLAGS)
+
+$(BLD_DIR)/%.o: $(SRC_DIR)/%.c
+	@if not exist "$(dir $@)" mkdir "$(dir $@)"
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+clean:
+	@rmdir /S /Q $(BLD_DIR)
